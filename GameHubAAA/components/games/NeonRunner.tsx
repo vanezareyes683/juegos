@@ -1,10 +1,8 @@
 
 import React, { useRef, useEffect, useState } from 'react';
 
-interface Obstacle { x: number; y: number; z: number; type: 'WALL' | 'BARRIER' | 'BEAM' | 'SPIKE' | 'LASER'; width: number; height: number; active: boolean; }
-interface PowerUp { x: number; y: number; z: number; type: 'SHIELD' | 'SPEED' | 'COIN'; active: boolean; }
-interface Character { id: string; name: string; color: string; cost: number; speed: number; }
-interface Level { id: number; name: string; difficulty: 'EASY' | 'MEDIUM' | 'HARD' | 'EXTREME'; spawnRate: number; maxSpeed: number; }
+interface Obstacle { x: number; y: number; z: number; type: 'WALL' | 'BARRIER' | 'BEAM'; width: number; height: number; active: boolean; }
+interface Character { id: string; name: string; color: string; cost: number; }
 
 interface Props {
     coins: number;
@@ -15,49 +13,28 @@ const LANES = [-1, 0, 1];
 const LANE_WIDTH = 2;
 const SPEED = 0.5;
 
-const LEVELS: Level[] = [
-    { id: 0, name: 'Neon City', difficulty: 'EASY', spawnRate: 0.04, maxSpeed: 0.7 },
-    { id: 1, name: 'Cyber Highway', difficulty: 'MEDIUM', spawnRate: 0.06, maxSpeed: 0.9 },
-    { id: 2, name: 'Void Tunnel', difficulty: 'HARD', spawnRate: 0.08, maxSpeed: 1.2 },
-    { id: 3, name: 'Infinite Abyss', difficulty: 'EXTREME', spawnRate: 0.12, maxSpeed: 1.5 },
-];
-
 const CHARACTERS: Character[] = [
-    { id: 'CYBER', name: 'Cyber Punk', color: '#fff', cost: 0, speed: 1 },
-    { id: 'NEON', name: 'Neon Ninja', color: '#f472b6', cost: 200, speed: 1.1 },
-    { id: 'GOLD', name: 'Gold Runner', color: '#facc15', cost: 1000, speed: 1.2 },
-    { id: 'VOID', name: 'Void Phantom', color: '#a855f7', cost: 500, speed: 1.15 },
+    { id: 'CYBER', name: 'Cyber Punk', color: '#fff', cost: 0 },
+    { id: 'NEON', name: 'Neon Ninja', color: '#f472b6', cost: 200 },
+    { id: 'GOLD', name: 'Gold Runner', color: '#facc15', cost: 1000 },
 ];
 
 export const NeonRunner: React.FC<Props> = ({ coins, setCoins }) => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    const [gameState, setGameState] = useState<'MENU' | 'LEVEL_SELECT' | 'PLAYING' | 'GAMEOVER' | 'SHOP'>('MENU');
+    const [gameState, setGameState] = useState<'MENU' | 'PLAYING' | 'GAMEOVER' | 'SHOP'>('MENU');
     const [score, setScore] = useState(0);
     const [char, setChar] = useState<Character>(CHARACTERS[0]);
     const [ownedChars, setOwnedChars] = useState(['CYBER']);
-    const [currentLevel, setCurrentLevel] = useState<Level>(LEVELS[0]);
-    const [shield, setShield] = useState(false);
-    const [speedBoost, setSpeedBoost] = useState(false);
-    const [multiplier, setMultiplier] = useState(1);
-    const [highScore, setHighScore] = useState(parseInt(localStorage.getItem('neon_runner_hs') || '0'));
 
-    const player = useRef({ lane: 1, y: 0, vy: 0, isJumping: false, isSliding: false, z: 0, health: 1 });
+    const player = useRef({ lane: 1, y: 0, vy: 0, isJumping: false, isSliding: false, z: 0 });
     const obstacles = useRef<Obstacle[]>([]);
-    const powerups = useRef<PowerUp[]>([]);
     const keys = useRef<Record<string, boolean>>({});
     const reqRef = useRef(0);
-    const speedRef = useRef(SPEED);
 
-    const initGame = (level: Level = LEVELS[0]) => {
-        player.current = { lane: 1, y: 0, vy: 0, isJumping: false, isSliding: false, z: 0, health: 1 };
+    const initGame = () => {
+        player.current = { lane: 1, y: 0, vy: 0, isJumping: false, isSliding: false, z: 0 };
         obstacles.current = [];
-        powerups.current = [];
         setScore(0);
-        setCurrentLevel(level);
-        setShield(false);
-        setSpeedBoost(false);
-        setMultiplier(1);
-        speedRef.current = SPEED;
         setGameState('PLAYING');
     };
 
@@ -100,18 +77,16 @@ export const NeonRunner: React.FC<Props> = ({ coins, setCoins }) => {
             }
         }
 
-        // Spawning Obstacles
-        if (Math.random() < currentLevel.spawnRate) {
+        // Spawning
+        if (Math.random() < 0.05) {
             const lane = Math.floor(Math.random() * 3);
             const typeRand = Math.random();
             let type: Obstacle['type'] = 'WALL';
             let h = 2;
             let y = 0;
             
-            if (typeRand > 0.75) { type = 'BARRIER'; h = 1; } 
-            else if (typeRand > 0.85) { type = 'BEAM'; h = 1; y = 1.5; }
-            else if (typeRand > 0.92) { type = 'SPIKE'; h = 0.5; }
-            else if (typeRand > 0.97) { type = 'LASER'; h = 1; y = 1; }
+            if (typeRand > 0.7) { type = 'BARRIER'; h = 1; } 
+            else if (typeRand > 0.85) { type = 'BEAM'; h = 1; y = 1.5; } 
 
             obstacles.current.push({
                 x: LANES[lane] * LANE_WIDTH,
@@ -124,68 +99,26 @@ export const NeonRunner: React.FC<Props> = ({ coins, setCoins }) => {
             });
         }
 
-        // Spawning Power-ups
-        if (Math.random() < 0.01) {
-            const lane = Math.floor(Math.random() * 3);
-            const puType = Math.random() > 0.5 ? 'SHIELD' : Math.random() > 0.5 ? 'SPEED' : 'COIN';
-            powerups.current.push({
-                x: LANES[lane] * LANE_WIDTH,
-                y: 1,
-                z: 100,
-                type: puType as PowerUp['type'],
-                active: true
-            });
-        }
-
         // Obstacles Logic
         for (let i = obstacles.current.length - 1; i >= 0; i--) {
             const o = obstacles.current[i];
-            o.z -= (speedRef.current * (speedBoost ? 1.3 : 1));
+            o.z -= SPEED;
             
             if (o.z < 2 && o.z > -1) { 
                 if (Math.abs(o.x - (LANES[p.lane] * LANE_WIDTH)) < 0.5) {
                     let hit = false;
                     if (o.type === 'WALL') hit = true;
                     if (o.type === 'BARRIER' && p.y < 1) hit = true; 
-                    if (o.type === 'BEAM' && !p.isSliding) hit = true;
-                    if (o.type === 'SPIKE') hit = true;
-                    if (o.type === 'LASER' && !p.isSliding && !p.isJumping) hit = true;
+                    if (o.type === 'BEAM' && !p.isSliding) hit = true; 
                     
-                    if (hit) {
-                        if (shield) {
-                            setShield(false);
-                            obstacles.current.splice(i, 1);
-                        } else {
-                            setGameState('GAMEOVER');
-                            if (score > highScore) {
-                                setHighScore(score);
-                                localStorage.setItem('neon_runner_hs', score.toString());
-                            }
-                        }
-                    }
+                    if (hit) setGameState('GAMEOVER');
                 }
             }
             if (o.z < -5) obstacles.current.splice(i, 1);
         }
 
-        // Power-ups Logic
-        for (let i = powerups.current.length - 1; i >= 0; i--) {
-            const pu = powerups.current[i];
-            pu.z -= (speedRef.current * (speedBoost ? 1.3 : 1));
-            
-            if (pu.z < 2 && pu.z > -1) {
-                if (Math.abs(pu.x - (LANES[p.lane] * LANE_WIDTH)) < 0.5) {
-                    if (pu.type === 'SHIELD') setShield(true);
-                    if (pu.type === 'SPEED') { setSpeedBoost(true); setTimeout(() => setSpeedBoost(false), 5000); }
-                    if (pu.type === 'COIN') setCoins(c => c + 10);
-                    powerups.current.splice(i, 1);
-                }
-            }
-            if (pu.z < -5) powerups.current.splice(i, 1);
-        }
-
-        setScore(s => s + Math.round(multiplier * (speedBoost ? 2 : 1)));
-        if (score % 500 === 0 && score > 0) setMultiplier(m => m + 0.1);
+        setScore(s => s + 1);
+        if (score % 100 === 0) setCoins(c => c + 1);
 
         draw(ctx, canvas);
         reqRef.current = requestAnimationFrame(update);
@@ -225,47 +158,11 @@ export const NeonRunner: React.FC<Props> = ({ coins, setCoins }) => {
              const h = o.height * scale * 30;
              
              if (o.z > 0) {
-                 let color = '#ef4444';
-                 let glowColor = '#ff0000';
-                 if (o.type === 'BARRIER') { color = '#facc15'; glowColor = '#ffff00'; }
-                 else if (o.type === 'BEAM') { color = '#3b82f6'; glowColor = '#0099ff'; }
-                 else if (o.type === 'SPIKE') { color = '#ff00ff'; glowColor = '#ff00ff'; }
-                 else if (o.type === 'LASER') { color = '#00ff00'; glowColor = '#00ff00'; }
-                 
-                 ctx.fillStyle = color;
-                 ctx.shadowBlur = 15;
-                 ctx.shadowColor = glowColor;
+                 ctx.fillStyle = o.type === 'WALL' ? '#ef4444' : o.type === 'BARRIER' ? '#facc15' : '#3b82f6';
                  ctx.fillRect(x - w/2, y - h, w, h);
-                 
                  // 3D effect side
                  ctx.fillStyle = 'rgba(0,0,0,0.3)';
-                 ctx.shadowBlur = 0;
                  ctx.fillRect(x + w/2, y - h, w*0.2, h);
-             }
-        });
-
-        // Draw Power-ups
-        powerups.current.forEach(pu => {
-             const scale = 10 / (pu.z + 0.1);
-             const x = CenterX + pu.x * scale * 30;
-             const y = HorizonY + (5 - pu.y) * scale * 10;
-             const size = scale * 15;
-             
-             if (pu.z > 0) {
-                 ctx.fillStyle = pu.type === 'SHIELD' ? '#00ffff' : pu.type === 'SPEED' ? '#ff00ff' : '#ffff00';
-                 ctx.shadowBlur = 20;
-                 ctx.shadowColor = ctx.fillStyle;
-                 ctx.beginPath();
-                 ctx.arc(x, y, size, 0, Math.PI * 2);
-                 ctx.fill();
-                 
-                 // Rotating border
-                 ctx.strokeStyle = ctx.fillStyle;
-                 ctx.lineWidth = 2;
-                 ctx.beginPath();
-                 const angle = (Date.now() % 2000) / 2000 * Math.PI * 2;
-                 ctx.arc(x, y, size * 1.3, angle, angle + Math.PI);
-                 ctx.stroke();
              }
         });
 
@@ -289,32 +186,8 @@ export const NeonRunner: React.FC<Props> = ({ coins, setCoins }) => {
         
         // HUD
         ctx.fillStyle = '#fff';
-        ctx.font = 'bold 30px Arial';
+        ctx.font = '30px Arial';
         ctx.fillText(`${score}m`, 20, 40);
-        ctx.font = '14px Arial';
-        ctx.fillStyle = '#aaa';
-        ctx.fillText(`High: ${highScore}m`, 20, 60);
-        ctx.fillText(`Level: ${currentLevel.name}`, 20, 80);
-        ctx.fillText(`Multiplier: ${multiplier.toFixed(1)}x`, 20, 100);
-        
-        // Shield indicator
-        if (shield) {
-            ctx.strokeStyle = '#00ffff';
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.arc(canvas.width - 50, 50, 40, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.fillStyle = '#00ffff';
-            ctx.font = 'bold 20px Arial';
-            ctx.fillText('🛡️', canvas.width - 60, 60);
-        }
-        
-        // Speed boost indicator
-        if (speedBoost) {
-            ctx.fillStyle = '#ff00ff';
-            ctx.font = 'bold 20px Arial';
-            ctx.fillText('⚡ BOOST', canvas.width - 150, 40);
-        }
     };
 
     useEffect(() => {

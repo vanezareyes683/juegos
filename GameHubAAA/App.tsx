@@ -303,95 +303,22 @@ const App: React.FC = () => {
           )}
         </div>
 
-        {/* Store Modal - PROFESSIONAL */}
+        {/* Store Modal */}
         {showStore && (
             <div className="absolute inset-0 z-50 bg-black/90 flex items-center justify-center backdrop-blur-sm animate-in zoom-in">
-                <div className="bg-gradient-to-br from-slate-900 to-slate-950 p-8 rounded-3xl border border-white/20 shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
-                    {/* Header */}
-                    <div className="flex justify-between items-center mb-8 pb-6 border-b border-white/10">
-                        <div>
-                            <h2 className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-yellow-300 italic">CRYSTAL STORE</h2>
-                            <p className="text-xs text-gray-400 mt-1">Premium Virtual Currency & Packs</p>
-                        </div>
-                        <button onClick={() => setShowStore(false)} className="text-white text-2xl hover:text-red-400 transition-colors">✕</button>
+                <div className="bg-slate-900 p-8 rounded-3xl border border-white/20 shadow-2xl max-w-2xl w-full">
+                    <div className="flex justify-between items-center mb-6">
+                        <h2 className="text-3xl font-black text-yellow-400 italic">CRYSTAL STORE</h2>
+                        <button onClick={() => setShowStore(false)} className="text-white text-xl">✕</button>
                     </div>
-
-                    {/* Current Balance */}
-                    <div className="mb-8 p-4 bg-white/5 rounded-xl border border-cyan-500/30 flex items-center justify-between">
-                        <span className="text-sm text-gray-300">Your Balance:</span>
-                        <div className="flex items-center gap-2">
-                            <span className="text-3xl">💎</span>
-                            <span className="text-2xl font-bold text-cyan-400">{userProfile.coins}</span>
-                        </div>
-                    </div>
-
-                    {/* Coin Packages */}
-                    <div className="mb-8">
-                        <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                            <span className="text-yellow-400">✨</span> Coin Packages
-                        </h3>
-                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                            {[
-                                { amt: 100, bonus: 0, label: 'Starter' },
-                                { amt: 500, bonus: 50, label: 'Popular' },
-                                { amt: 1000, bonus: 150, label: 'Best Value' },
-                                { amt: 2500, bonus: 500, label: 'Pro' },
-                                { amt: 5000, bonus: 1500, label: 'Ultra' },
-                                { amt: 10000, bonus: 3000, label: 'Mega' },
-                            ].map(pkg => (
-                                <button
-                                    key={pkg.amt}
-                                    onClick={() => { playSfx('COIN'); setUserProfile(p => ({...p, coins: p.coins + pkg.amt + pkg.bonus})); }}
-                                    className={`p-6 rounded-xl transition-all group border relative overflow-hidden ${
-                                        pkg.label === 'Best Value'
-                                            ? 'bg-gradient-to-br from-purple-600 to-purple-800 border-purple-400 shadow-[0_0_20px_rgba(168,85,247,0.5)]'
-                                            : 'bg-slate-800 hover:bg-slate-700 border-white/10 hover:border-white/20'
-                                    }`}
-                                >
-                                    {pkg.bonus > 0 && (
-                                        <div className="absolute top-2 right-2 bg-red-600 text-white text-[10px] font-bold px-2 py-1 rounded-full">
-                                            +{pkg.bonus} BONUS
-                                        </div>
-                                    )}
-                                    <div className="text-4xl mb-2 group-hover:scale-110 transition-transform">💎</div>
-                                    <div className="font-bold text-white">{pkg.amt + pkg.bonus}</div>
-                                    <div className="text-xs text-gray-400 mt-1">{pkg.label}</div>
-                                    <div className="text-green-400 font-mono text-xs mt-2">FREE</div>
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* Special Offers */}
-                    <div className="mb-8">
-                        <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                            <span className="text-red-400">🔥</span> Limited Time Offers
-                        </h3>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div className="p-4 bg-gradient-to-r from-red-900/30 to-orange-900/30 rounded-xl border border-red-500/30 hover:border-red-500/60 transition-colors cursor-pointer group">
-                                <div className="flex justify-between items-start mb-2">
-                                    <span className="font-bold text-white">Weekend Bonus</span>
-                                    <span className="text-xs bg-red-600 text-white px-2 py-1 rounded">-50%</span>
-                                </div>
-                                <p className="text-xs text-gray-300">Get 50% extra coins on all purchases this weekend!</p>
-                                <div className="mt-3 text-xs text-gray-400">Expires in 2 days</div>
-                            </div>
-                            <div className="p-4 bg-gradient-to-r from-blue-900/30 to-cyan-900/30 rounded-xl border border-blue-500/30 hover:border-blue-500/60 transition-colors cursor-pointer group">
-                                <div className="flex justify-between items-start mb-2">
-                                    <span className="font-bold text-white">New Player Bonus</span>
-                                    <span className="text-xs bg-blue-600 text-white px-2 py-1 rounded">+100</span>
-                                </div>
-                                <p className="text-xs text-gray-300">Claim your welcome bonus of 100 free coins!</p>
-                                <div className="mt-3 text-xs text-gray-400">Claim once per account</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Info Footer */}
-                    <div className="pt-6 border-t border-white/10 text-xs text-gray-400 space-y-1">
-                        <p>💳 All purchases are instant and secure</p>
-                        <p>🔄 Coins never expire and carry over between sessions</p>
-                        <p>📊 Your balance is saved automatically</p>
+                    <div className="grid grid-cols-3 gap-4">
+                         {[100, 500, 1000, 2500, 5000, 10000].map(amt => (
+                             <button key={amt} onClick={() => { playSfx('COIN'); setUserProfile(p => ({...p, coins: p.coins + amt})); }} className="bg-slate-800 p-6 rounded-xl hover:bg-slate-700 transition-all group border border-white/5">
+                                 <div className="text-4xl mb-2 group-hover:scale-110 transition-transform">💎</div>
+                                 <div className="font-bold text-white">{amt} Coins</div>
+                                 <div className="text-green-400 font-mono text-xs">FREE</div>
+                             </button>
+                         ))}
                     </div>
                 </div>
             </div>
